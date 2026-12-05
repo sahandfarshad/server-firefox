@@ -77,13 +77,26 @@ func portFree(port int) bool {
 	return true
 }
 
+const acmeWebroot = "/var/www/sf-acme"
+
 // ObtainCert gets a certificate for domain and stores it in <dir>/certs/<domain>/.
 func ObtainCert(dataDir, domain, email string, logf func(string, ...any)) (string, string, error) {
+	// When Firefox is installed on this same server, nginx owns port 80 and
+	// serves /.well-known/acme-challenge/ from acmeWebroot for any host name.
+	webroot := ""
 	if l, err := net.Listen("tcp", ":80"); err != nil {
 		if strings.Contains(err.Error(), "permission denied") {
 			return "", "", errors.New("binding port 80 needs root; run the menu as root")
 		}
-		return "", "", errors.New("port 80 is busy (nginx, apache or another program). Let's Encrypt needs it free for about a minute; stop that program and try again")
+		if fi, e := os.Stat(acmeWebroot); e == nil && fi.IsDir() {
+			webroot = filepath.Join(acmeWebroot, ".well-known", "acme-challenge")
+			if e := os.MkdirAll(webroot, 0o755); e != nil {
+				return "", "", e
+			}
+			logf("Port 80 is used by nginx (Firefox on this server); answering the challenge through it.")
+		} else {
+			return "", "", errors.New("port 80 is busy (nginx, apache or another program). Let's Encrypt needs it free for about a minute; stop that program and try again")
+		}
 	} else {
 		l.Close()
 	}
@@ -117,8 +130,10 @@ func ObtainCert(dataDir, domain, email string, logf func(string, ...any)) (strin
 		}
 		w.Write([]byte(body))
 	})}
-	go srv.ListenAndServe()
-	defer srv.Close()
+	if webroot == "" {
+		go srv.ListenAndServe()
+		defer srv.Close()
+	}
 
 	logf("Requesting a certificate for %s …", domain)
 	order, err := client.AuthorizeOrder(ctx, acme.DomainIDs(domain))
@@ -149,6 +164,13 @@ func ObtainCert(dataDir, domain, email string, logf func(string, ...any)) (strin
 		tmu.Lock()
 		tokens[client.HTTP01ChallengePath(chal.Token)] = resp
 		tmu.Unlock()
+		if webroot != "" {
+			f := filepath.Join(webroot, filepath.Base(chal.Token))
+			if err := os.WriteFile(f, []byte(resp), 0o644); err != nil {
+				return "", "", err
+			}
+			defer os.Remove(f)
+		}
 		if _, err := client.Accept(ctx, chal); err != nil {
 			return "", "", err
 		}

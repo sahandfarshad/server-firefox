@@ -18,7 +18,7 @@ import (
 	"golang.org/x/term"
 )
 
-var version = "0.2.1"
+var version = "0.3.0"
 
 const (
 	repo    = "sahandfarshad/server-firefox"
@@ -66,6 +66,8 @@ func main() {
 		if err != nil || p < 1 || p > 65535 || !portFree(p) {
 			os.Exit(1)
 		}
+	case "local-install":
+		localInstall(mustStore(dir))
 	case "info":
 		st := mustStore(dir)
 		printInfo(st)
@@ -78,7 +80,7 @@ func main() {
 	case "version", "-v", "--version":
 		fmt.Println("Server Firefox", version)
 	default:
-		fmt.Println("usage: server-firefox [menu|serve|init|info|update|uninstall|version]")
+		fmt.Println("usage: server-firefox [menu|serve|init|info|local-install|update|uninstall|version]")
 		os.Exit(2)
 	}
 }

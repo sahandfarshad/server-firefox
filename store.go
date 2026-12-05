@@ -46,6 +46,7 @@ type Server struct {
 	WebUser    string `json:"webUser"`
 	WebPass    string `json:"webPass"` // encrypted
 	Resolution string `json:"resolution"`
+	Local      bool   `json:"local,omitempty"`   // the panel's own server, run without SSH
 	HostKey    string `json:"hostKey,omitempty"` // SSH fingerprint pinned on first connect
 	Status     string `json:"status"`            // new | installing | installed | failed | removed
 	LastError  string `json:"lastError,omitempty"`

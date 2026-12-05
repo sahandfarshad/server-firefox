@@ -45,6 +45,8 @@ input.ltr{direction:ltr;text-align:left}.g2{display:grid;grid-template-columns:2
 .lang-list button:hover,.lang-list button:focus-visible{background:#262b35}
 .lang-list button.on{background:#3a2318;outline:1px solid #a8512f}
 .lang-list b{font-weight:600;font-size:14px}.lang-list small{color:var(--mut);font-size:11px;direction:ltr}
+.here{font-size:11px;color:var(--acc);border:1px solid var(--acc);border-radius:20px;padding:1px 8px;margin-inline-start:6px;vertical-align:2px;opacity:.85}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -66,7 +68,7 @@ input.ltr{direction:ltr;text-align:left}.g2{display:grid;grid-template-columns:2
 <div class="wrap" id="app" hidden>
   <header>
     <h1><img class="logo" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+IDxkZWZzPiA8bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+IDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmOWEzYyIvPiA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlODQwMmMiLz4gPC9saW5lYXJHcmFkaWVudD4gPGxpbmVhckdyYWRpZW50IGlkPSJjb3JlIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+IDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmYjM0NyIvPiA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmMDVhMmEiLz4gPC9saW5lYXJHcmFkaWVudD4gPC9kZWZzPiA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExNiIgZmlsbD0idXJsKCNiZykiLz4gPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTI2MiA3MEMzMDYgMTI4IDM2MiAxNzIgMzYyIDIzNkMzNjIgMjk0IDMxNiAzMzAgMjU2IDMzMEMxOTYgMzMwIDE1MCAyOTQgMTUwIDIzNkMxNTAgMTk0IDE3NCAxNjQgMTk2IDE0MEMyMDAgMTc2IDIxNCAxOTYgMjM2IDIwNEMyMjggMTYwIDIzNiAxMTIgMjYyIDcwWiIvPiA8cGF0aCBmaWxsPSJ1cmwoI2NvcmUpIiBkPSJNMjU4IDE4NkMyODQgMjE2IDMwNCAyNDAgMzA0IDI2OEMzMDQgMjk2IDI4NCAzMTQgMjU2IDMxNEMyMjggMzE0IDIwOCAyOTYgMjA4IDI2OEMyMDggMjQ0IDIyOCAyMjAgMjU4IDE4NloiLz4gPHJlY3QgeD0iMTMwIiB5PSIzNTgiIHdpZHRoPSIyNTIiIGhlaWdodD0iODQiIHJ4PSIyNiIgZmlsbD0iI2ZmZiIvPiA8Y2lyY2xlIGN4PSIxNzYiIGN5PSI0MDAiIHI9IjEyIiBmaWxsPSIjZjA1YTJhIi8+IDxyZWN0IHg9IjIyNiIgeT0iMzkzIiB3aWR0aD0iMTE0IiBoZWlnaHQ9IjE0IiByeD0iNyIgZmlsbD0iI2Y2YjA4ZiIvPiA8L3N2Zz4g"> Server Firefox <span class="mut" id="ver"></span></h1>
-    <div class="top"><button class="pri" onclick="openForm()">+ <span data-t="add"></span></button><span class="lang-slot"></span><button onclick="logout()" data-t="logout"></button></div>
+    <div class="top"><button class="pri" onclick="openForm()">+ <span data-t="add"></span></button><button id="localBtn" onclick="openForm(null,true)" data-t="local"></button><span class="lang-slot"></span><button onclick="logout()" data-t="logout"></button></div>
   </header>
   <div id="list"></div>
 </div>
@@ -74,12 +76,12 @@ input.ltr{direction:ltr;text-align:left}.g2{display:grid;grid-template-columns:2
 <dialog id="dlg">
   <form method="dialog" id="frm" onsubmit="return false">
     <div class="name" id="ftitle"></div>
-    <input type="hidden" name="ID">
+    <input type="hidden" name="ID"><input type="hidden" name="Local">
     <label data-t="name_opt"></label><input name="Name" data-tp="name_ph">
-    <div class="g2"><div><label data-t="ip"></label><input name="Host" class="ltr" placeholder="1.2.3.4"></div>
+    <div id="sshBox"><div class="g2"><div><label data-t="ip"></label><input name="Host" class="ltr" placeholder="1.2.3.4"></div>
       <div><label data-t="ssh_port"></label><input name="SSHPort" class="ltr" type="number" value="22"></div></div>
     <div class="g11"><div><label data-t="ssh_user"></label><input name="SSHUser" class="ltr" value="root"></div>
-      <div><label data-t="ssh_pass"></label><input name="SSHPass" class="ltr" type="password" autocomplete="new-password"></div></div>
+      <div><label data-t="ssh_pass"></label><input name="SSHPass" class="ltr" type="password" autocomplete="new-password"></div></div></div>
     <label data-t="domain"></label><input name="Domain" class="ltr" placeholder="fire.example.com">
     <div class="g11"><div><label data-t="web_user"></label><input name="WebUser" class="ltr" value="firefox"></div>
       <div><label data-t="web_pass"></label><input name="WebPass" class="ltr" type="password" autocomplete="new-password"></div></div>
@@ -143,12 +145,13 @@ async function logout(){ await api('logout', {}); show(false); }
 async function load(){ servers = await api('servers'); render(); }
 function render(){
   const Lst = $('#list');
-  if (!servers.length) { Lst.innerHTML = `<div class="card empty">${esc(t('empty'))}<br><br><button class="pri" onclick="openForm()">+ ${esc(t('add_first'))}</button></div>`; return; }
+  $('#localBtn').hidden = servers.some(s => s.Local);
+  if (!servers.length) { Lst.innerHTML = `<div class="card empty">${esc(t('empty'))}<br><br><button class="pri" onclick="openForm()">+ ${esc(t('add_first'))}</button> <button onclick="openForm(null,true)">${esc(t('local'))}</button></div>`; return; }
   Lst.innerHTML = servers.map(s => {
     const st = s.Running ? 'installing' : s.Status, busy = !!s.Running;
     const label = s.Running ? t('run_' + s.Running) : t('st_' + s.Status);
     return `<div class="card" id="c-${s.ID}">
-      <div class="row"><div><div class="name">${esc(s.Name)}</div><div class="meta">${esc(s.SSHUser)}@${esc(s.Host)}:${s.SSHPort} · ${esc(s.Domain)} · ${esc(s.Resolution)}</div></div>
+      <div class="row"><div><div class="name">${esc(s.Name)}${s.Local ? `<span class="here">${esc(t('this_server'))}</span>` : ''}</div><div class="meta">${s.Local ? '' : `${esc(s.SSHUser)}@${esc(s.Host)}:${s.SSHPort} · `}${esc(s.Domain)} · ${esc(s.Resolution)}</div></div>
       <span class="badge s-${st}">${esc(label)}</span></div>
       ${s.LastError ? `<div class="err">${esc(s.LastError)}</div>` : ''}
       <div class="acts">
@@ -191,20 +194,22 @@ async function removeSrv(id){
 }
 const ERRS = {'invalid server IP or host':'e_host','invalid domain (example: fire.example.com)':'e_domain',
   'Firefox username: 3 to 32 letters, digits, dot, dash or underscore':'e_user','Firefox password must be at least 8 characters':'e_pass','SSH password is required':'e_sshpass'};
-function openForm(id){
+function openForm(id, local){
   const f = $('#frm'); f.reset(); $('#ferr').textContent = '';
   const s = id ? servers.find(x => x.ID === id) : null;
-  $('#ftitle').textContent = s ? t('edit_title', {name:s.Name}) : t('new_server');
-  $('#hkrow').hidden = !(s && s.HostKey);
-  $('#fhint').textContent = s ? t('hint_edit') : t('hint_new');
-  f.ID.value = s ? s.ID : '';
+  local = s ? s.Local : !!local;
+  $('#ftitle').textContent = s ? t('edit_title', {name:s.Name}) : (local ? t('local_title') : t('new_server'));
+  $('#sshBox').hidden = local;
+  $('#hkrow').hidden = !(s && s.HostKey && !local);
+  $('#fhint').textContent = s ? t('hint_edit') : (local ? t('hint_local') + ' ' + t('hint_new') : t('hint_new'));
+  f.ID.value = s ? s.ID : ''; f.Local.value = local ? '1' : '';
   if (s) for (const k of ['Name','Host','SSHPort','SSHUser','Domain','WebUser','Resolution']) f[k].value = s[k];
   dlg.showModal();
 }
 async function save(install){
   const f = $('#frm'), d = {};
   for (const k of ['ID','Name','Host','SSHUser','SSHPass','Domain','WebUser','WebPass','Resolution']) d[k] = f[k].value.trim();
-  d.SSHPort = parseInt(f.SSHPort.value) || 22; d.ClearHostKey = f.ClearHostKey.checked;
+  d.SSHPort = parseInt(f.SSHPort.value) || 22; d.ClearHostKey = f.ClearHostKey.checked; d.Local = f.Local.value === '1';
   try { const j = await api('servers', d); dlg.close(); await load(); if (install) run(j.id, 'install'); }
   catch (e) { $('#ferr').textContent = ERRS[e.message] ? t(ERRS[e.message]) : e.message; }
 }

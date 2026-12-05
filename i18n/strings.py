@@ -6,7 +6,7 @@ from langs import LANGS
 REUSE = ["lang","user","pass","login","wrong","add","logout","empty","add_first","new_server","edit_title","name_opt",
 "name_ph","ip","ssh_port","ssh_user","ssh_pass","clear_key","save_install","save_only","cancel","hint_edit",
 "st_new","st_installing","st_installed","st_failed","st_removed","run_install","run_status","run_restart","run_uninstall",
-"status","reinstall","edit","log","delete","no_job","c_reinstall"]
+"status","reinstall","edit","log","delete","no_job","c_reinstall","local","this_server","hint_local"]
 
 NEW = ["domain","web_user","web_pass","resolution","hint_new","open_ff","install","restart","c_uninstall","c_remove",
 "e_host","e_domain","e_user","e_pass","e_sshpass"]
@@ -102,6 +102,14 @@ N["ti"] = ["ዶሜይን (ናብ IP እዚ ሰርቨር ክሐብር ኣለዎ)"
 "{name}\n1 = Firefox ካብ ሰርቨር እውን ኣልዮ፣ ድሕሪኡ ካብ ዝርዝር ሰርዝ\n2 = ካብ ዝርዝር ጥራይ ሰርዝ",
 "IP ወይ ኣድራሻ ሰርቨር ቅኑዕ ኣይኮነን","ዶሜይን ቅኑዕ ኣይኮነን (ኣብነት: fire.example.com)",
 "ስም ተጠቃሚ Firefox: ካብ 3 ክሳብ 32 ፊደላት፡ ቁጽርታት፡ ነጥቢ፡ ሰረዝ ወይ ታሕተዋይ ሰረዝ","መሕለፊ ቃል Firefox እንተወሓደ 8 ፊደላት ክኸውን ኣለዎ","SSH መሕለፊ ቃል የድሊ"]
+
+LT = {"en":"Firefox on this server","fa":"فایرفاکس روی همین سرور","ar":"Firefox على هذا الخادم","ur":"اسی سرور پر Firefox",
+"tr":"Bu sunucuda Firefox","tk":"Şu serwerde Firefox","ru":"Firefox на этом сервере","be":"Firefox на гэтым серверы",
+"zh":"本服务器上的 Firefox","ko":"이 봉사기의 Firefox","my":"ဤဆာဗာရှိ Firefox","vi":"Firefox trên máy chủ này",
+"es":"Firefox en este servidor","am":"በዚህ ሰርቨር ላይ ያለ Firefox","ti":"ኣብዚ ሰርቨር ዘሎ Firefox"}
+NEW.append("local_title")
+for c in N:
+    N[c].append(LT[c])
 
 KEYS = REUSE + NEW
 T = {}
